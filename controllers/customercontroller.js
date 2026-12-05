@@ -59,26 +59,16 @@ export const registerCustomer = async (req, res) => {
 // login 
 
 
-export const loginCustomer = async (req, res) => {
+export const loginCustomerPage = async (req, res) => {
     try {
         const { email, password } = req.body;
-
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Email and password are required'
-            });
-        }
 
         const customer = await Customer.findOne({
             email: email.toLowerCase().trim()
         });
 
         if (!customer) {
-            return res.status(401).json({
-                success: false,
-                message: 'Invalid email or password'
-            });
+            return res.status(401).send('Invalid email or password');
         }
 
         const isPasswordValid = await bcrypt.compare(
@@ -87,36 +77,20 @@ export const loginCustomer = async (req, res) => {
         );
 
         if (!isPasswordValid) {
-            return res.status(401).json({
-                success: false,
-                message: 'Invalid email or password'
-            });
+            return res.status(401).send('Invalid email or password');
         }
 
-        const token = jwt.sign(
-            {
-                id: customer._id,
-                role: 'customer'
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: '1d' });
+        req.session.customer = {
+            id: customer._id,
+            name: customer.name,
+            email: customer.email
+        };
 
-        res.status(200).json({
-            success: true,
-            message: 'Login successful',
-            token,
-            customer: {
-                id: customer._id,
-                name: customer.name,
-                email: customer.email
-            }
-        });
+        res.redirect('/dashboard');
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        console.log(error);
+        res.status(500).send('Login failed');
     }
 };
 

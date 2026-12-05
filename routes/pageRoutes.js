@@ -2,6 +2,7 @@
 import express from 'express';
 import Restaurant from '../models/resturent.js';
 import Food from '../models/food.js';
+import { loginCustomerPage } from '../controllers/customercontroller.js';
 
 
 const router = express.Router();
@@ -44,6 +45,8 @@ router.get('/foods', async (req, res) => {
 router.get('/login', (req, res) => {
     res.render('login');
 });
+
+router.post('/login', loginCustomerPage);
 
 
 // Register Page
